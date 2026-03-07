@@ -1,6 +1,3 @@
-// Lab1Aarays.cpp : This file contains the 'main' function. Program execution begins and ends there.
-//
-
 #include <iostream>
 #include <fstream>
 #include <vector>
@@ -12,375 +9,70 @@ using namespace std;
 
 /* ===================== ДОПОМІЖНІ ФУНКЦІЇ ===================== */
 
-void printArray(int* arr, int size)
-{
-    for (int i = 0; i < size; i++)
-        cout << arr[i] << " ";
-    cout << endl;
-}
-
 void printVector(const vector<int>& v)
 {
-    for (int x : v)
-        cout << x << " ";
+    for (int x : v) cout << x << " ";
     cout << endl;
 }
 
-/* ===================== 3.1 ===================== */
-/* Введення масиву з консолі і запис у текстовий файл */
-
-void inputArray(int*& arr, int& size)
+vector<int> inputArray()
 {
+    int size;
     cout << "Enter size: ";
     cin >> size;
 
-    arr = new int[size];
-
+    vector<int> arr(size);
     for (int i = 0; i < size; i++)
     {
         cout << "arr[" << i << "] = ";
         cin >> arr[i];
     }
+    return arr;
 }
 
-void writeTextFile(const string& filename, int* arr, int size)
+vector<int> randomArray()
 {
-    ofstream fout(filename);
-
-    if (!fout)
-    {
-        cout << "File open error: " << filename << endl;
-        return;
-    }
-
-    fout << size << endl;
-    for (int i = 0; i < size; i++)
-        fout << arr[i] << " ";
-
-    fout.close();
-}
-
-void task31()
-{
-    int* arr = nullptr;
-    int size = 0;
-
-    inputArray(arr, size);
-
-    cout << "Array: ";
-    printArray(arr, size);
-
-    writeTextFile("array_text.txt", arr, size);
-
-    cout << "Saved to array_text.txt\n";
-
-    delete[] arr;
-}
-
-/* ===================== 3.2 ===================== */
-/* Введення розміру, випадковий масив, запис у бінарний файл */
-
-void randomArray(int*& arr, int& size)
-{
+    int size, left, right;
     cout << "Enter size: ";
     cin >> size;
-
-    arr = new int[size];
-
-    int left, right;
     cout << "Enter min random value: ";
     cin >> left;
     cout << "Enter max random value: ";
     cin >> right;
 
-    for (int i = 0; i < size; i++)
-        arr[i] = left + rand() % (right - left + 1);
+    vector<int> arr(size);
+    for (int& x : arr)
+        x = left + rand() % (right - left + 1);
+
+    return arr;
 }
 
-void writeBinaryFile(const string& filename, int* arr, int size)
+void writeTextFile(const string& filename, const vector<int>& arr)
 {
-    ofstream fout(filename, ios::binary);
-
+    ofstream fout(filename);
     if (!fout)
     {
         cout << "File open error: " << filename << endl;
         return;
     }
 
+    fout << arr.size() << endl;
+    for (int x : arr) fout << x << " ";
+}
+
+void writeBinaryFile(const string& filename, const vector<int>& arr)
+{
+    ofstream fout(filename, ios::binary);
+    if (!fout)
+    {
+        cout << "File open error: " << filename << endl;
+        return;
+    }
+
+    int size = (int)arr.size();
     fout.write((char*)&size, sizeof(size));
-    fout.write((char*)arr, sizeof(int) * size);
-
-    fout.close();
+    fout.write((char*)arr.data(), sizeof(int) * size);
 }
-
-void task32()
-{
-    int* arr = nullptr;
-    int size = 0;
-
-    randomArray(arr, size);
-
-    cout << "Random array: ";
-    printArray(arr, size);
-
-    writeBinaryFile("array_binary.bin", arr, size);
-
-    cout << "Saved to array_binary.bin\n";
-
-    delete[] arr;
-}
-
-/* ===================== СТВОРЕННЯ ВХІДНИХ ФАЙЛІВ ===================== */
-
-void createDemoFiles()
-{
-    ofstream f1("task1_input.txt");
-    f1 << 10 << endl;
-    f1 << "5 12 18 7 25 3 11 9 30 4" << endl;
-    f1.close();
-
-    ofstream f2("task2_input.txt");
-    f2 << 10 << endl;
-    f2 << "8 4 2 2 15 1 3 20 0 7" << endl;
-    f2 << "10 12" << endl;
-    f2.close();
-
-    ofstream f3("task3_input.txt");
-    f3 << 6 << endl;
-    f3 << "1 2 3 4 5 6" << endl;
-    f3 << 7 << endl;
-    f3 << "4 5 6 7 8 9 10" << endl;
-    f3.close();
-
-    cout << "Demo files created:\n";
-    cout << "task1_input.txt\n";
-    cout << "task2_input.txt\n";
-    cout << "task3_input.txt\n";
-}
-
-/* ===================== 3.3 - ЗАДАЧА 1 ===================== */
-/* З масиву A побудувати масив B з елементів > 10 */
-
-void solveTask1FromFile(const string& inputFile, const string& outputFile)
-{
-    ifstream fin(inputFile);
-    if (!fin)
-    {
-        cout << "Cannot open " << inputFile << endl;
-        return;
-    }
-
-    int N;
-    fin >> N;
-
-    int* A = new int[N];
-    for (int i = 0; i < N; i++)
-        fin >> A[i];
-
-    fin.close();
-
-    int count = 0;
-    for (int i = 0; i < N; i++)
-        if (A[i] > 10)
-            count++;
-
-    int* B = new int[count];
-    int j = 0;
-    for (int i = 0; i < N; i++)
-    {
-        if (A[i] > 10)
-            B[j++] = A[i];
-    }
-
-    ofstream fout(outputFile);
-    fout << count << endl;
-    for (int i = 0; i < count; i++)
-        fout << B[i] << " ";
-    fout.close();
-
-    cout << "\nTask 1\n";
-    cout << "A: ";
-    printArray(A, N);
-
-    cout << "B (>10): ";
-    printArray(B, count);
-
-    cout << "Saved to " << outputFile << endl;
-
-    delete[] A;
-    delete[] B;
-}/* ===================== 3.3 - ЗАДАЧА 2 ===================== */
-/* Знайти номер останнього мінімального елемента серед елементів,
-   менших T1 і розташованих до першого елемента, більшого T2 */
-
-void solveTask2FromFile(const string& inputFile, const string& outputFile)
-{
-    ifstream fin(inputFile);
-    if (!fin)
-    {
-        cout << "Cannot open " << inputFile << endl;
-        return;
-    }
-
-    int N;
-    fin >> N;
-
-    int* A = new int[N];
-    for (int i = 0; i < N; i++)
-        fin >> A[i];
-
-    int T1, T2;
-    fin >> T1 >> T2;
-    fin.close();
-
-    int firstGreaterT2 = -1;
-    for (int i = 0; i < N; i++)
-    {
-        if (A[i] > T2)
-        {
-            firstGreaterT2 = i;
-            break;
-        }
-    }
-
-    ofstream fout(outputFile);
-
-    cout << "\nTask 2\n";
-    cout << "Array: ";
-    printArray(A, N);
-    cout << "T1 = " << T1 << ", T2 = " << T2 << endl;
-
-    if (firstGreaterT2 == -1)
-    {
-        cout << "No element greater than T2\n";
-        fout << "No element greater than T2\n";
-        fout.close();
-        delete[] A;
-        return;
-    }
-
-    bool found = false;
-    int minValue = 0;
-
-    for (int i = 0; i < firstGreaterT2; i++)
-    {
-        if (A[i] < T1)
-        {
-            minValue = A[i];
-            found = true;
-            break;
-        }
-    }
-
-    if (!found)
-    {
-        cout << "No elements < T1 before first element > T2\n";
-        fout << "No elements < T1 before first element > T2\n";
-        fout.close();
-        delete[] A;
-        return;
-    }
-
-    for (int i = 0; i < firstGreaterT2; i++)
-    {
-        if (A[i] < T1 && A[i] < minValue)
-            minValue = A[i];
-    }
-
-    int lastMinIndex = -1;
-    for (int i = 0; i < firstGreaterT2; i++)
-    {
-        if (A[i] < T1 && A[i] == minValue)
-            lastMinIndex = i;
-    }
-
-    cout << "First element > T2 index: " << firstGreaterT2 << endl;
-    cout << "Last minimal element value: " << minValue << endl;
-    cout << "Its index: " << lastMinIndex << endl;
-
-    fout << "First element > T2 index: " << firstGreaterT2 << endl;
-    fout << "Last minimal element value: " << minValue << endl;
-    fout << "Its index: " << lastMinIndex << endl;
-    fout.close();
-
-    delete[] A;
-}
-
-/* ===================== 3.3 - ЗАДАЧА 3 ===================== */
-/* Об’єднання двох масивів без повторів, сума і добуток */
-
-void solveTask3FromFile(const string& inputFile, const string& outputFile)
-{
-    ifstream fin(inputFile);
-    if (!fin)
-    {
-        cout << "Cannot open " << inputFile << endl;
-        return;
-    }
-
-    int n1;
-    fin >> n1;
-
-    int* X = new int[n1];
-    for (int i = 0; i < n1; i++)
-        fin >> X[i];
-
-    int n2;
-    fin >> n2;
-
-    int* Y = new int[n2];
-    for (int i = 0; i < n2; i++)
-        fin >> Y[i];
-
-    fin.close();
-
-    set<int> unionSet;
-
-    for (int i = 0; i < n1; i++)
-        unionSet.insert(X[i]);
-
-    for (int i = 0; i < n2; i++)
-        unionSet.insert(Y[i]);
-
-    long long sum = 0;
-    long long product = 1;
-
-    ofstream fout(outputFile);
-
-    cout << "\nTask 3\n";
-    cout << "X: ";
-    printArray(X, n1);
-    cout << "Y: ";
-    printArray(Y, n2);
-
-    cout << "Union: ";
-    fout << "Union: ";
-
-    for (int val : unionSet)
-    {
-        cout << val << " ";
-        fout << val << " ";
-        sum += val;
-        product *= val;
-    }
-
-    cout << endl;
-    fout << endl;
-
-    cout << "Sum: " << sum << endl;
-    cout << "Product: " << product << endl;
-
-    fout << "Sum: " << sum << endl;
-    fout << "Product: " << product << endl;
-
-    fout.close();
-
-    delete[] X;
-    delete[] Y;
-}
-
-/* ===================== 3.4 ===================== */
-/* Читання з файлу у vector */
 
 vector<int> readTextToVector(const string& filename)
 {
@@ -395,15 +87,11 @@ vector<int> readTextToVector(const string& filename)
 
     int size;
     fin >> size;
+    data.resize(size);
 
     for (int i = 0; i < size; i++)
-    {
-        int x;
-        fin >> x;
-        data.push_back(x);
-    }
+        fin >> data[i];
 
-    fin.close();
     return data;
 }
 
@@ -420,13 +108,208 @@ vector<int> readBinaryToVector(const string& filename)
 
     int size;
     fin.read((char*)&size, sizeof(size));
-
     data.resize(size);
-    fin.read((char*)&data[0], sizeof(int) * size);
+    fin.read((char*)data.data(), sizeof(int) * size);
 
-    fin.close();
     return data;
 }
+
+/* ===================== 3.1 ===================== */
+
+void task31()
+{
+    vector<int> arr = inputArray();
+
+    cout << "Array: ";
+    printVector(arr);
+
+    writeTextFile("array_text.txt", arr);
+    cout << "Saved to array_text.txt\n";
+}
+
+/* ===================== 3.2 ===================== */
+
+void task32()
+{
+    vector<int> arr = randomArray();
+
+    cout << "Random array: ";
+    printVector(arr);
+
+    writeBinaryFile("array_binary.bin", arr);
+    cout << "Saved to array_binary.bin\n";
+}
+
+/* ===================== СТВОРЕННЯ ВХІДНИХ ФАЙЛІВ ===================== */
+
+void createDemoFiles()
+{
+    ofstream("task1_input.txt") << 10 << endl << "5 12 18 7 25 3 11 9 30 4" << endl;
+    ofstream("task2_input.txt") << 10 << endl << "8 4 2 2 15 1 3 20 0 7" << endl << "10 12" << endl;
+    ofstream("task3_input.txt") << 6 << endl << "1 2 3 4 5 6" << endl << 7 << endl << "4 5 6 7 8 9 10" << endl;
+
+    cout << "Demo files created:\n";
+    cout << "task1_input.txt\n";
+    cout << "task2_input.txt\n";
+    cout << "task3_input.txt\n";
+}
+
+/* ===================== 3.3.1 ===================== */
+
+void solveTask1FromFile(const string& inputFile, const string& outputFile)
+{
+    ifstream fin(inputFile);
+    if (!fin)
+    {
+        cout << "Cannot open " << inputFile << endl;
+        return;
+    }
+
+    int n;
+    fin >> n;
+    vector<int> A(n), B;
+
+    for (int i = 0; i < n; i++) fin >> A[i];
+    for (int x : A)
+        if (x > 10) B.push_back(x);
+
+    ofstream fout(outputFile);
+    fout << B.size() << endl;
+    for (int x : B) fout << x << " ";
+
+    cout << "\nTask 1\nA: ";
+    printVector(A);
+    cout << "B (>10): ";
+    printVector(B);
+    cout << "Saved to " << outputFile << endl;
+}
+
+/* ===================== 3.3.2 ===================== */
+
+void solveTask2FromFile(const string& inputFile, const string& outputFile)
+{
+    ifstream fin(inputFile);
+    if (!fin)
+    {
+        cout << "Cannot open " << inputFile << endl;
+        return;
+    }
+
+    int n, T1, T2;
+    fin >> n;
+    vector<int> A(n);
+    for (int i = 0; i < n; i++) fin >> A[i];
+    fin >> T1 >> T2;
+
+    cout << "\nTask 2\nArray: ";
+    printVector(A);
+    cout << "T1 = " << T1 << ", T2 = " << T2 << endl;
+
+    ofstream fout(outputFile);
+
+    int firstGreaterT2 = -1;
+    for (int i = 0; i < n; i++)
+    {
+        if (A[i] > T2)
+        {
+            firstGreaterT2 = i;
+            break;
+        }
+    }
+
+    if (firstGreaterT2 == -1)
+    {
+        cout << "No element greater than T2\n";
+        fout << "No element greater than T2\n";
+        return;
+    }
+
+    int minValue = 0, lastMinIndex = -1;
+    bool found = false;
+
+    for (int i = 0; i < firstGreaterT2; i++)
+    {
+        if (A[i] < T1)
+        {
+            if (!found || A[i] <= minValue)
+            {
+                if (!found || A[i] < minValue)
+                    minValue = A[i];
+                lastMinIndex = i;
+                found = true;
+            }
+        }
+    }
+
+    if (!found)
+    {
+        cout << "No elements < T1 before first element > T2\n";
+        fout << "No elements < T1 before first element > T2\n";
+        return;
+    }
+
+    cout << "First element > T2 index: " << firstGreaterT2 << endl;
+    cout << "Last minimal element value: " << minValue << endl;
+    cout << "Its index: " << lastMinIndex << endl;
+
+    fout << "First element > T2 index: " << firstGreaterT2 << endl;
+    fout << "Last minimal element value: " << minValue << endl;
+    fout << "Its index: " << lastMinIndex << endl;
+}
+
+/* ===================== 3.3.3 ===================== */
+
+void solveTask3FromFile(const string& inputFile, const string& outputFile)
+{
+    ifstream fin(inputFile);
+    if (!fin)
+    {
+        cout << "Cannot open " << inputFile << endl;
+        return;
+    }
+
+    int n1, n2;
+    fin >> n1;
+    vector<int> X(n1);
+    for (int i = 0; i < n1; i++) fin >> X[i];
+
+    fin >> n2;
+    vector<int> Y(n2);
+    for (int i = 0; i < n2; i++) fin >> Y[i];
+
+    set<int> unionSet(X.begin(), X.end());
+    unionSet.insert(Y.begin(), Y.end());
+
+    long long sum = 0, product = 1;
+
+    ofstream fout(outputFile);
+
+    cout << "\nTask 3\nX: ";
+    printVector(X);
+    cout << "Y: ";
+    printVector(Y);
+
+    cout << "Union: ";
+    fout << "Union: ";
+
+    for (int x : unionSet)
+    {
+        cout << x << " ";
+        fout << x << " ";
+        sum += x;
+        product *= x;
+    }
+
+    cout << endl;
+    fout << endl;
+    cout << "Sum: " << sum << endl;
+    cout << "Product: " << product << endl;
+
+    fout << "Sum: " << sum << endl;
+    fout << "Product: " << product << endl;
+}
+
+/* ===================== 3.4 ===================== */
 
 void task34()
 {
@@ -462,7 +345,6 @@ int main()
     srand((unsigned)time(NULL));
 
     int choice;
-
     do
     {
         showMenu();
@@ -470,62 +352,20 @@ int main()
 
         switch (choice)
         {
-        case 1:
-            task31();
-            system("pause");
-            break;
-
-        case 2:
-            task32();
-            system("pause");
-            break;
-
-        case 3:
-            createDemoFiles();
-            system("pause");
-            break;
-
-        case 4:
-            solveTask1FromFile("task1_input.txt", "task1_output.txt");
-            system("pause");
-            break;
-
-        case 5:
-            solveTask2FromFile("task2_input.txt", "task2_output.txt");
-            system("pause");
-            break;
-
-        case 6:
-            solveTask3FromFile("task3_input.txt", "task3_output.txt");
-            system("pause");
-            break;
-
-        case 7:
-            task34();
-            system("pause");
-            break;
-
-        case 0:
-            cout << "Exit...\n";
-            break;
-
-        default:
-            cout << "Wrong menu item\n";
-            system("pause");
+        case 1: task31(); break;
+        case 2: task32(); break;
+        case 3: createDemoFiles(); break;
+        case 4: solveTask1FromFile("task1_input.txt", "task1_output.txt"); break;
+        case 5: solveTask2FromFile("task2_input.txt", "task2_output.txt"); break; 
+        case 6: solveTask3FromFile("task3_input.txt", "task3_output.txt"); break;
+        case 7: task34(); break;
+        case 0: cout << "Exit...\n"; break;
+        default: cout << "Wrong menu item\n";
         }
+
+        if (choice != 0) system("pause");
 
     } while (choice != 0);
 
     return 0;
 }
-
-// Run program: Ctrl + F5 or Debug > Start Without Debugging menu
-// Debug program: F5 or Debug > Start Debugging menu
-
-// Tips for Getting Started: 
-//   1. Use the Solution Explorer window to add/manage files
-//   2. Use the Team Explorer window to connect to source control
-//   3. Use the Output window to see build output and other messages
-//   4. Use the Error List window to view errors
-//   5. Go to Project > Add New Item to create new code files, or Project > Add Existing Item to add existing code files to the project
-//   6. In the future, to open this project again, go to File > Open > Project and select the .sln file
